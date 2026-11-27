@@ -55,6 +55,7 @@ window.__ModuleLoader__.load({
       globalActive: 'All sessions',
       globalHint: 'This soul is applied to every session, including new ones.',
       globalSoulLabel: 'Global soul',
+      globalBadge: 'global',
       applyAllLabel: 'Apply to all sessions (including new ones)',
       applyAll: 'Apply to all',
       appliedAllStatus: 'Applied to all sessions and to new sessions.',
@@ -152,6 +153,7 @@ window.__ModuleLoader__.load({
       globalActive: '所有会话',
       globalHint: '这个灵魂已应用到所有会话，包括新建会话。',
       globalSoulLabel: '全局灵魂',
+      globalBadge: '全局',
       applyAllLabel: '应用到所有会话（含新会话）',
       applyAll: '全部赋予',
       appliedAllStatus: '已应用到所有会话和新会话。',
@@ -781,22 +783,24 @@ window.__ModuleLoader__.load({
                             h(
                               'div',
                               { className: 'ds-souls-actions' },
-                              active?.slug === soul.slug
-                                ? h(Badge, null, t('applied'))
-                                : h(
-                                    'button',
-                                    {
-                                      type: 'button',
-                                      className: 'ds-souls-btn ds-souls-btn-primary',
-                                      disabled: busy !== '',
-                                      onClick: () => void applySoul(soul.slug),
-                                    },
-                                    busy === `apply:${soul.slug}`
-                                      ? t('applyBusy')
-                                      : applyAll
-                                        ? t('applyAll')
-                                        : t('apply'),
-                                  ),
+                              active?.slug === soul.slug && active.scope === 'global'
+                                ? h(Badge, null, t('globalBadge'))
+                                : active?.slug === soul.slug && !applyAll
+                                  ? h(Badge, null, t('applied'))
+                                  : h(
+                                      'button',
+                                      {
+                                        type: 'button',
+                                        className: 'ds-souls-btn ds-souls-btn-primary',
+                                        disabled: busy !== '',
+                                        onClick: () => void applySoul(soul.slug),
+                                      },
+                                      busy === `apply:${soul.slug}`
+                                        ? t('applyBusy')
+                                        : applyAll
+                                          ? t('applyAll')
+                                          : t('apply'),
+                                    ),
                               presetSupported
                                 ? h(
                                     'button',
