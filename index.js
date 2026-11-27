@@ -1054,16 +1054,20 @@ export async function apply(ctx, config = {}) {
           const url = new URL(req.url ?? '/', 'http://localhost')
           const pathname = url.pathname.slice(ROUTE.length) || '/'
           try {
-            const origin = req.headers.origin
-            // The Desktop renderer talks to the Host through the dsh-app scheme;
-            // the Web GUI uses the web server origin. Anything else is refused.
-            const allowedOrigin =
-              !origin ||
-              origin === 'null' ||
-              origin === child.webServer.getOrigin() ||
-              origin.startsWith('dsh-app://')
-            if (!allowedOrigin) {
-              throw new SoulError('forbidden_origin', 'This route only answers the local Harness page.', 403)
+            // Every browser-facing route participates in the Host's own
+            // connection trust and authentication. Reject when the service is
+            // unavailable instead of falling back to a weaker host check.
+            const connection = ctx.get('connection')
+            let rejection = 403
+            if (connection) {
+              try {
+                rejection = connection.requestRejection({ headers: req.headers })
+              } catch {
+                rejection = 403
+              }
+            }
+            if (rejection) {
+              throw new SoulError('unauthorized', 'This route only answers authenticated Harness pages.', rejection)
             }
             let body = {}
             if (req.method === 'POST') {
