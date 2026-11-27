@@ -628,6 +628,7 @@ window.__ModuleLoader__.load({
       return h(
         'div',
         { className: 'ds-souls-dock-panel' },
+        h('style', { dangerouslySetInnerHTML: { __html: CSS } }),
         h(
           'section',
           {
@@ -1167,7 +1168,13 @@ window.__ModuleLoader__.load({
 
       useEffect(() => soulUi.subscribe(() => setOpen(soulUi.open)), [])
 
-      if (!open) return null
+      // Switching to another session (or to the new-session hero, which has no
+      // session id) must close the panel opened for the previous session.
+      useEffect(() => {
+        if (soulUi.open && soulUi.sessionId !== (sessionId ?? '')) soulUi.set(false)
+      }, [sessionId])
+
+      if (!open || !sessionId || soulUi.sessionId !== sessionId) return null
       return h(SoulPanel, {
         sessionId,
         t,
