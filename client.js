@@ -1,15 +1,15 @@
 /**
  * dsh-souls: browser half.
  *
- * A compact chip in the composer dock opens a dialog with the soul library:
- * apply a soul to this session, browse AISoulHub.io, import a ZIP, or create
- * one locally. The dialog is portaled to the document body because the docked
- * composer contains fixed descendants; the chip itself stays in the dock flow.
+ * A compact chip in the composer dock opens the soul library. The library
+ * itself is a full-width entry above the composer (`conversation.input.dock`),
+ * so it opens upward without disturbing the composer's own dock row.
  */
 window.__ModuleLoader__.load({
   id: 'dsh-souls',
   factory(require) {
     const React = require('react')
+    const h = React.createElement
     const { useCallback, useEffect, useRef, useState } = React
 
     /**
@@ -1172,7 +1172,16 @@ window.__ModuleLoader__.load({
     }
 
     function apply(ctx) {
-      ctx.effect(() => ctx.locale.register(NS, { zh: ZH, en: EN }), 'dsh-souls: dictionaries')
+      ctx.effect(() => {
+        try {
+          return ctx.locale.register(NS, { zh: ZH, en: EN })
+        } catch (error) {
+          // A reloaded module can find its namespace already registered; that
+          // must not deactivate the whole plugin (the bind below still works).
+          console.warn('[dsh-souls] locale registration skipped:', error?.message ?? error)
+          return undefined
+        }
+      }, 'dsh-souls: dictionaries')
       const t = ctx.locale.bind(NS)
       ctx.slots.inject('conversation.composer.dock', () =>
         ctx.slots.register(
