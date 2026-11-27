@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "AI Souls",
+    "description": "Load AI souls from AISoulHub.io, import soul ZIP packages, create souls locally, and give one to the current session or a new-session preset.",
+    "detail": "docs/DETAIL.md"
+  }
+}

@@ -1,0 +1,10 @@
+# dsh-souls: AI soul library for DeepSeek Harness.
+#
+# One Host row serves the browser panel, the agent tool, and the soul presets.
+# `hubOrigin` is the AISoulHub deployment souls are fetched from; `dataDir`
+# overrides the library location (default: $DSH_HOME/souls).
+- insert:
+    - id: dsh-souls
+      name: 'dsh-souls'
+      config:
+        hubOrigin: https://aisoulhub.io
