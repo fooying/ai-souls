@@ -239,8 +239,8 @@ window.__ModuleLoader__.load({
       .ds-soul-chip-name { max-width:170px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
       .ds-soul-chevron { width:11px; height:11px; opacity:.65; }
 
-      .ds-souls-backdrop { position:fixed; inset:0; z-index:1000; pointer-events:auto; display:flex; align-items:flex-end; justify-content:center; padding:0 16px 96px; background:transparent; }
-      .ds-souls-panel { width:min(720px, 100%); max-height:min(68vh, 640px); display:flex; flex-direction:column; overflow:hidden; border:1px solid var(--dsw-alias-border-l2); border-radius:14px; background:var(--dsw-alias-bg-layer-1); color:var(--dsw-alias-label-primary); outline:none; }
+      .ds-souls-dock-panel { width:100%; display:flex; justify-content:center; padding:0 0 8px; }
+      .ds-souls-panel { width:min(720px, 100%); max-height:52vh; display:flex; flex-direction:column; overflow:hidden; border:1px solid var(--dsw-alias-border-l2); border-radius:14px; background:var(--dsw-alias-bg-layer-1); color:var(--dsw-alias-label-primary); outline:none; }
       .ds-souls-panel:focus-visible { border-color:var(--dsw-alias-brand-primary); }
       .ds-souls-head { display:flex; align-items:flex-start; gap:10px; padding:14px 16px 10px; border-bottom:1px solid var(--dsw-alias-border-l1); }
       .ds-souls-head-text { flex:1; min-width:0; }
@@ -624,20 +624,14 @@ window.__ModuleLoader__.load({
 
       return h(
         'div',
-        {
-          className: 'ds-souls-backdrop',
-          onMouseDown: (event) => {
-            if (event.target === event.currentTarget) onClose()
-          },
-        },
+        { className: 'ds-souls-dock-panel' },
         h(
           'section',
           {
             id: DIALOG_ID,
             ref: panelRef,
             className: 'ds-souls-panel',
-            role: 'dialog',
-            'aria-modal': 'true',
+            role: 'region',
             'aria-labelledby': 'dsh-souls-title',
             tabIndex: -1,
           },
@@ -1159,21 +1153,18 @@ window.__ModuleLoader__.load({
     }
 
     /**
-     * Frame-wide dialog host. It lives in `shell.overlay`, outside the
-     * composer's scroll container, so the composer dock keeps its normal row.
+     * The library panel itself, hosted as a full-width entry above the
+     * composer (`conversation.input.dock`). It opens upward and keeps the
+     * composer's own dock row untouched.
      */
-    function SoulOverlay({ t }) {
-      const [state, setState] = useState({ open: soulUi.open, sessionId: soulUi.sessionId })
+    function SoulDialog({ sessionId, t }) {
+      const [open, setOpen] = useState(soulUi.open)
 
-      useEffect(
-        () =>
-          soulUi.subscribe(() => setState({ open: soulUi.open, sessionId: soulUi.sessionId })),
-        [],
-      )
+      useEffect(() => soulUi.subscribe(() => setOpen(soulUi.open)), [])
 
-      if (!state.open) return null
+      if (!open) return null
       return h(SoulPanel, {
-        sessionId: state.sessionId,
+        sessionId,
         t,
         onApplied: () => {},
         onClose: () => soulUi.set(false),
@@ -1189,10 +1180,10 @@ window.__ModuleLoader__.load({
           (props) => h(SoulDock, { ...props, t }),
         ),
       )
-      ctx.slots.inject('shell.overlay', () =>
+      ctx.slots.inject('conversation.input.dock', () =>
         ctx.slots.register(
-          { name: 'shell.overlay', id: 'dsh-souls-dialog', order: 100 },
-          (props) => h(SoulOverlay, { ...props, t }),
+          { name: 'conversation.input.dock', id: 'dsh-souls-panel', order: 30 },
+          (props) => h(SoulDialog, { ...props, t }),
         ),
       )
     }
