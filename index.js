@@ -20,7 +20,7 @@ export const name = 'dsh-souls'
 export const inject = ['tools']
 
 const RUNTIME_FILES = ['IDENTITY.md', 'USER.md', 'SOUL.md', 'AGENTS.md', 'TOOLS.md', 'MEMORY.md']
-const ROUTE = '/api/dsh-souls'
+const ROUTE = '/dsh-souls'
 const META_FILE = '.dsh-soul.json'
 const STATE_FILE = 'state.json'
 const MAX_BODY_BYTES = 24 * 1024 * 1024
@@ -1056,7 +1056,14 @@ export async function apply(ctx, config = {}) {
           const pathname = url.pathname.slice(ROUTE.length) || '/'
           try {
             const origin = req.headers.origin
-            if (origin && origin !== webServer.getOrigin() && origin !== 'null') {
+            // The Desktop renderer talks to the Host through the dsh-app scheme;
+            // the Web GUI uses the web server origin. Anything else is refused.
+            const allowedOrigin =
+              !origin ||
+              origin === 'null' ||
+              origin === webServer.getOrigin() ||
+              origin.startsWith('dsh-app://')
+            if (!allowedOrigin) {
               throw new SoulError('forbidden_origin', 'This route only answers the local Harness page.', 403)
             }
             let body = {}

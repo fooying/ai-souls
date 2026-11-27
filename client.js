@@ -32,7 +32,7 @@ window.__ModuleLoader__.load({
     }
 
     const NS = 'dsh-souls'
-    const API = '/api/dsh-souls'
+    const API = '/dsh-souls'
     const MAX_UPLOAD_BYTES = 12 * 1024 * 1024
     const DIALOG_ID = 'dsh-souls-dialog'
 
@@ -304,17 +304,18 @@ window.__ModuleLoader__.load({
         headers: init.body === undefined ? { accept: 'application/json' } : { accept: 'application/json', 'content-type': 'application/json' },
         body: init.body,
       })
+      const text = await response.text().catch(() => '')
       let payload
       try {
-        payload = await response.json()
+        payload = text ? JSON.parse(text) : {}
       } catch {
-        const failure = new Error(`HTTP ${String(response.status)}`)
-        failure.code = 'internal_error'
+        const failure = new Error(`HTTP ${String(response.status)}${text ? `: ${text.slice(0, 160)}` : ''}`)
+        failure.code = `http_${String(response.status)}`
         throw failure
       }
       if (!response.ok || payload?.ok === false) {
         const failure = new Error(payload?.error?.message ?? `HTTP ${String(response.status)}`)
-        failure.code = payload?.error?.code ?? 'internal_error'
+        failure.code = payload?.error?.code ?? `http_${String(response.status)}`
         throw failure
       }
       return payload
