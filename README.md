@@ -21,6 +21,20 @@
 
 > 一句话：**会话负责干活，灵魂负责“是谁在干活”。** 切换灵魂不会改工具、不会改权限，只换这一场对话里的人格。
 
+## 📸 截图
+
+<img src="docs/images/soul-panel.png" width="760" alt="灵魂库面板：已安装、AISoulHub、导入 ZIP、本地创造" />
+
+**灵魂库面板**：已安装 / AISoulHub / 导入 ZIP / 本地创造；勾选「应用到所有会话（含新会话）」后可以一次赋予全部会话。
+
+<img src="docs/images/soul-preset-picker.png" width="760" alt="新建会话的预设选择器里出现「清漪 · 灵魂」" />
+
+**新会话预设**：设为预设后，灵魂会出现在新建会话的预设选择器里。
+
+<img src="docs/images/soul-chat.png" width="760" alt="会话按灵魂的人格回复，底部显示「预设 · 清漪」" />
+
+**赋予之后**：会话按灵魂的人格回复，底部同时显示当前生效的「预设 · 清漪」。
+
 ## ✨ 功能一览
 
 | 能力 | 说明 |
@@ -324,3 +338,18 @@ dsh-souls/
 - **Privacy** — hub requests are proxied by the Host, soul files are never executed, and the plugin has no telemetry, no automatic updates, and zero runtime dependencies.
 
 Applying a soul replaces the deployment persona for that session; tools and permission rules stay unchanged. MIT licensed.
+
+
+### Screenshots
+
+<img src="docs/images/soul-panel.png" width="760" alt="The soul library panel" />
+
+**Soul library** — installed souls, AISoulHub, ZIP import, local creation, and the apply-to-all-sessions option.
+
+<img src="docs/images/soul-preset-picker.png" width="760" alt="A soul in the new-session preset picker" />
+
+**New-session preset** — a soul marked as a preset appears beside Standard, PTC, and Minimal.
+
+<img src="docs/images/soul-chat.png" width="760" alt="A session replying in a soul's persona" />
+
+**After applying** — the session replies in the soul's voice; the dock shows `Preset · Qingyi`.
