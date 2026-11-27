@@ -379,7 +379,6 @@ export async function apply(ctx, config = {}) {
   }
   const presetRegistry = ctx.get('agentPresets')
   const agentRegistry = ctx.get('agents')
-  const webServer = ctx.get('webServer')
 
   await mkdir(libraryDir, { recursive: true })
 
@@ -1046,9 +1045,9 @@ export async function apply(ctx, config = {}) {
     presetDisposers.clear()
   })
 
-  if (webServer) {
-    ctx.effect(() =>
-      webServer.register({
+  ctx.inject(['webServer'], (child) => {
+    child.effect(() =>
+      child.webServer.register({
         kind: 'prefix',
         path: ROUTE,
         handler: async (req, res) => {
@@ -1061,7 +1060,7 @@ export async function apply(ctx, config = {}) {
             const allowedOrigin =
               !origin ||
               origin === 'null' ||
-              origin === webServer.getOrigin() ||
+              origin === child.webServer.getOrigin() ||
               origin.startsWith('dsh-app://')
             if (!allowedOrigin) {
               throw new SoulError('forbidden_origin', 'This route only answers the local Harness page.', 403)
@@ -1090,7 +1089,7 @@ export async function apply(ctx, config = {}) {
         },
       }),
     )
-  }
+  })
 
   ctx.tools.register({
     name: 'soul',
