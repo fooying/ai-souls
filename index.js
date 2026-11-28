@@ -1,11 +1,11 @@
 /**
- * dsh-souls: an AI soul library for DeepSeek Harness.
+ * ai-souls: an AI soul library for DeepSeek Harness.
  *
  * A soul is a portable persona package (IDENTITY.md, SOUL.md, USER.md,
  * AGENTS.md, TOOLS.md, MEMORY.md), as produced by AISoulHub.io or by
  * forge-ai-soul. This Host half owns the library, the browser JSON API, the
  * `soul` agent tool, and the optional per-soul Agent preset.
- * @module dsh-souls
+ * @module ai-souls
  */
 
 import { randomBytes } from 'node:crypto'
@@ -14,13 +14,13 @@ import { homedir } from 'node:os'
 import { basename, dirname, join, resolve } from 'node:path'
 import { inflateRawSync } from 'node:zlib'
 
-export const name = 'dsh-souls'
+export const name = 'ai-souls'
 
 /** The Host services this plugin cannot run without. */
 export const inject = ['tools']
 
 const RUNTIME_FILES = ['IDENTITY.md', 'USER.md', 'SOUL.md', 'AGENTS.md', 'TOOLS.md', 'MEMORY.md']
-const ROUTE = '/dsh-souls'
+const ROUTE = '/ai-souls'
 const META_FILE = '.dsh-soul.json'
 const STATE_FILE = 'state.json'
 const MAX_BODY_BYTES = 24 * 1024 * 1024
@@ -786,7 +786,7 @@ export async function apply(ctx, config = {}) {
     let response
     try {
       response = await fetch(`${hubOrigin}${path}`, {
-        headers: { accept: 'application/json', 'user-agent': 'dsh-souls/0.1.0' },
+        headers: { accept: 'application/json', 'user-agent': 'ai-souls/0.1.0' },
         signal: AbortSignal.timeout(HUB_TIMEOUT_MS),
       })
     } catch {
@@ -842,7 +842,7 @@ export async function apply(ctx, config = {}) {
     try {
       response = await fetch(
         `${hubOrigin}/api/versions/${encodeURIComponent(String(versionId))}/download?target=generic&format=zip`,
-        { signal: AbortSignal.timeout(60_000), headers: { 'user-agent': 'dsh-souls/0.1.0' } },
+        { signal: AbortSignal.timeout(60_000), headers: { 'user-agent': 'ai-souls/0.1.0' } },
       )
     } catch {
       throw new SoulError('hub_unreachable', 'The soul download could not reach AISoulHub.io.', 502)
@@ -978,7 +978,7 @@ export async function apply(ctx, config = {}) {
       const created = await createLocalSoul(built)
       return { ok: true, soul: describeSoul(created) }
     }
-    throw new SoulError('not_found', 'Unknown dsh-souls route.', 404)
+    throw new SoulError('not_found', 'Unknown ai-souls route.', 404)
   }
 
   async function createLocalSoul(built) {

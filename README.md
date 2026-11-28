@@ -1,11 +1,11 @@
-# 🎭 dsh-souls
+# 🎭 ai-souls
 
-<p align="center"><img src="icon.svg" width="88" height="88" alt="dsh-souls icon" /></p>
+<p align="center"><img src="icon.svg" width="88" height="88" alt="ai-souls icon" /></p>
 
 <p align="center"><strong>给 DeepSeek Harness 的每个会话，一个可携带的 AI 灵魂。</strong></p>
 
 <p align="center">
-  <a href="https://github.com/fooying/dsh-souls"><img src="https://img.shields.io/github/stars/fooying/dsh-souls?style=flat" alt="GitHub stars" /></a>
+  <a href="https://github.com/fooying/ai-souls"><img src="https://img.shields.io/github/stars/fooying/ai-souls?style=flat" alt="GitHub stars" /></a>
   <img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license" />
   <img src="https://img.shields.io/badge/DSH-bundle-4f46e5" alt="DeepSeek Harness bundle" />
   <img src="https://img.shields.io/badge/dependencies-0-brightgreen" alt="zero dependencies" />
@@ -15,7 +15,7 @@
 
 ---
 
-**dsh-souls** 是一个 DeepSeek Harness 插件：它把一个 **AI 灵魂**（AI soul）——由 `IDENTITY.md`、`SOUL.md`、`USER.md`、`AGENTS.md`、`TOOLS.md`、`MEMORY.md` 组成的人格包——赋予当前会话、全部会话，或做成新建会话的预设。
+**ai-souls** 是一个 DeepSeek Harness 插件：它把一个 **AI 灵魂**（AI soul）——由 `IDENTITY.md`、`SOUL.md`、`USER.md`、`AGENTS.md`、`TOOLS.md`、`MEMORY.md` 组成的人格包——赋予当前会话、全部会话，或做成新建会话的预设。
 
 灵魂可以来自 [AISoulHub.io](https://aisoulhub.io/souls) 公开目录，也可以导入 `aisoul-*.zip` / forge-ai-soul 包，或者在本地从零创造一个。装好插件后，输入框下方会出现一个 **赋予灵魂** 的小 chip，点开就是灵魂库；Agent 也能通过 `soul` 工具完成同样的操作。
 
@@ -54,11 +54,11 @@
 ### 安装
 
 ```bash
-git clone https://github.com/fooying/dsh-souls.git
+git clone https://github.com/fooying/ai-souls.git
 ```
 
 1. 打开 DSH，进入 **插件（Plugins）**。
-2. 点 **添加插件（Add plugin）**，选择刚克隆的 `dsh-souls` 目录（里面应有 `package.json`）。
+2. 点 **添加插件（Add plugin）**，选择刚克隆的 `ai-souls` 目录（里面应有 `package.json`）。
 3. 安装完成后回到会话。如果输入框下方没有出现 chip，重开一次 DSH。
 
 插件安装在该 DSH profile 下，对该 profile 的所有会话生效，重启后仍然存在。
@@ -212,8 +212,8 @@ Host 行只有两个配置项：
 
 ```yaml
 - insert:
-    - id: dsh-souls
-      name: 'dsh-souls'
+    - id: ai-souls
+      name: 'ai-souls'
       config:
         hubOrigin: https://aisoulhub.io
         # dataDir: /absolute/path/to/souls
@@ -223,7 +223,7 @@ Host 行只有两个配置项：
 
 ## 🌐 HTTP 接口
 
-浏览器面板通过 Host 的 `/api/dsh-souls` 前缀访问灵魂库。这些接口是**面板内部接口**，不是稳定的公共 API，字段可能随版本调整；脚本集成请优先使用 `soul` 工具。
+浏览器面板通过 Host 的 `/api/ai-souls` 前缀访问灵魂库。这些接口是**面板内部接口**，不是稳定的公共 API，字段可能随版本调整；脚本集成请优先使用 `soul` 工具。
 
 | 方法与路径 | 作用 |
 | --- | --- |
@@ -251,7 +251,7 @@ flowchart LR
     DIALOG["灵魂库面板<br/>已安装 · AISoulHub · 导入 · 创造"]
   end
   subgraph Host["DSH Host 进程"]
-    ROUTE["/api/dsh-souls"]
+    ROUTE["/api/ai-souls"]
     LIB[("灵魂库<br/>$DSH_HOME/souls")]
     TOOL["soul 工具"]
     PERSONA["Session Persona<br/>或 Agent Preset"]
@@ -280,7 +280,7 @@ flowchart LR
 ## 🔐 隐私与安全
 
 - **浏览 AISoulHub 由 Host 代理**：浏览器不会直接请求 aisoulhub.io，也就没有跨站读取。
-- **Origin 校验**：`/api/dsh-souls` 拒绝来自其他站点的跨站请求，只服务本地 Harness 页面。
+- **Origin 校验**：`/api/ai-souls` 拒绝来自其他站点的跨站请求，只服务本地 Harness 页面。
 - **ZIP 防御**：拒绝路径穿越、符号链接、加密条目、ZIP64，并限制条目数、单文件大小和解包总量。
 - **只读文本**：灵魂文件只作为人格文本进入上下文，不会被执行；但**人格文本本身也是指令**，只安装你信任的来源。
 - **不碰工具权限**：赋予灵魂只覆盖这一场会话的部署人格，工具和权限规则保持原样。
@@ -301,7 +301,7 @@ flowchart LR
 ## 🧑‍💻 项目结构
 
 ```text
-dsh-souls/
+ai-souls/
 ├── index.js            # Host：灵魂库、ZIP 解析、HTTP API、soul 工具、预设
 ├── client.js           # Web：输入框 chip、灵魂库弹层、四个标签页
 ├── cordis.patch.yml    # 插入一条 Host 行
@@ -328,9 +328,9 @@ dsh-souls/
 
 ## 🌍 English
 
-**dsh-souls** is a DeepSeek Harness bundle that gives a session a portable **AI soul**: a persona package made of `IDENTITY.md`, `SOUL.md`, `USER.md`, `AGENTS.md`, `TOOLS.md`, and `MEMORY.md`, produced by [AISoulHub.io](https://aisoulhub.io/souls) or forge-ai-soul.
+**ai-souls** is a DeepSeek Harness bundle that gives a session a portable **AI soul**: a persona package made of `IDENTITY.md`, `SOUL.md`, `USER.md`, `AGENTS.md`, `TOOLS.md`, and `MEMORY.md`, produced by [AISoulHub.io](https://aisoulhub.io/souls) or forge-ai-soul.
 
-- **Install** — clone this repo, open DSH → **Plugins** → **Add plugin**, and select the `dsh-souls` directory. Reopen DSH if the chip does not appear.
+- **Install** — clone this repo, open DSH → **Plugins** → **Add plugin**, and select the `ai-souls` directory. Reopen DSH if the chip does not appear.
 - **Use** — click the **Give a soul** chip below the composer. Apply a soul to the current session, apply it to all sessions, or mark it as a new-session preset.
 - **Sources** — browse and install from the public AISoulHub.io catalog, import a `.zip` (Generic ZIP or forge-ai-soul package), or create a first draft locally.
 - **Agent tool** — the `soul` tool supports `list`, `show`, `apply`, `clear`, `import`, `search`, `install`, `create`, `remove`, and `preset`.

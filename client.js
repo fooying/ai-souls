@@ -1,12 +1,12 @@
 /**
- * dsh-souls: browser half.
+ * ai-souls: browser half.
  *
  * A compact chip in the composer dock opens the soul library. The library
  * itself is a full-width entry above the composer (`conversation.input.dock`),
  * so it opens upward without disturbing the composer's own dock row.
  */
 window.__ModuleLoader__.load({
-  id: 'dsh-souls',
+  id: 'ai-souls',
   factory(require) {
     const React = require('react')
     const h = React.createElement
@@ -31,10 +31,10 @@ window.__ModuleLoader__.load({
       },
     }
 
-    const NS = 'dsh-souls'
-    const API = '/dsh-souls'
+    const NS = 'ai-souls'
+    const API = '/ai-souls'
     const MAX_UPLOAD_BYTES = 12 * 1024 * 1024
-    const DIALOG_ID = 'dsh-souls-dialog'
+    const DIALOG_ID = 'ai-souls-dialog'
 
     const EN = {
       dockEmpty: 'Give a soul',
@@ -617,7 +617,7 @@ window.__ModuleLoader__.load({
         ['import', t('tabImport')],
         ['create', t('tabCreate')],
       ]
-      const activeTabId = `dsh-souls-tab-${tab}`
+      const activeTabId = `ai-souls-tab-${tab}`
       const installedHubRefs = new Set(
         souls.filter((soul) => soul.source?.kind === 'hub' && soul.source?.ref).map((soul) => soul.source.ref),
       )
@@ -636,7 +636,7 @@ window.__ModuleLoader__.load({
             ref: panelRef,
             className: 'ds-souls-panel',
             role: 'region',
-            'aria-labelledby': 'dsh-souls-title',
+            'aria-labelledby': 'ai-souls-title',
             tabIndex: -1,
           },
           h(
@@ -646,7 +646,7 @@ window.__ModuleLoader__.load({
             h(
               'div',
               { className: 'ds-souls-head-text' },
-              h('h3', { id: 'dsh-souls-title', className: 'ds-souls-title' }, t('title')),
+              h('h3', { id: 'ai-souls-title', className: 'ds-souls-title' }, t('title')),
               h('div', { className: 'ds-souls-sub' }, t('subtitle')),
             ),
             h('button', { type: 'button', className: 'ds-souls-iconbtn', onClick: onClose, 'aria-label': t('close'), title: t('close') }, '×'),
@@ -662,7 +662,7 @@ window.__ModuleLoader__.load({
                 const index = tabs.findIndex(([id]) => id === tab)
                 const next = tabs[(index + (event.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length][0]
                 setTab(next)
-                requestAnimationFrame(() => document.getElementById(`dsh-souls-tab-${next}`)?.focus())
+                requestAnimationFrame(() => document.getElementById(`ai-souls-tab-${next}`)?.focus())
               },
             },
             tabs.map(([id, label]) =>
@@ -670,11 +670,11 @@ window.__ModuleLoader__.load({
                 'button',
                 {
                   key: id,
-                  id: `dsh-souls-tab-${id}`,
+                  id: `ai-souls-tab-${id}`,
                   type: 'button',
                   role: 'tab',
                   'aria-selected': tab === id,
-                  'aria-controls': 'dsh-souls-tabpanel',
+                  'aria-controls': 'ai-souls-tabpanel',
                   tabIndex: tab === id ? 0 : -1,
                   'data-active': String(tab === id),
                   className: 'ds-souls-tab',
@@ -688,7 +688,7 @@ window.__ModuleLoader__.load({
           statusKey ? h('div', { className: 'ds-souls-status', role: 'status', 'aria-live': 'polite' }, t(statusKey)) : null,
           h(
             'div',
-            { className: 'ds-souls-body', role: 'tabpanel', id: 'dsh-souls-tabpanel', 'aria-labelledby': activeTabId },
+            { className: 'ds-souls-body', role: 'tabpanel', id: 'ai-souls-tabpanel', 'aria-labelledby': activeTabId },
             loadError ? h('div', { className: 'ds-souls-error', role: 'alert' }, loadError) : null,
             loadError
               ? h('button', { type: 'button', className: 'ds-souls-btn', onClick: () => void load() }, t('retry'))
@@ -1190,25 +1190,25 @@ window.__ModuleLoader__.load({
         } catch (error) {
           // A reloaded module can find its namespace already registered; that
           // must not deactivate the whole plugin (the bind below still works).
-          console.warn('[dsh-souls] locale registration skipped:', error?.message ?? error)
+          console.warn('[ai-souls] locale registration skipped:', error?.message ?? error)
           return undefined
         }
-      }, 'dsh-souls: dictionaries')
+      }, 'ai-souls: dictionaries')
       const t = ctx.locale.bind(NS)
       ctx.slots.inject('conversation.composer.dock', () =>
         ctx.slots.register(
-          { name: 'conversation.composer.dock', id: 'dsh-souls', order: 2 },
+          { name: 'conversation.composer.dock', id: 'ai-souls', order: 2 },
           (props) => h(SoulDock, { ...props, t }),
         ),
       )
       ctx.slots.inject('conversation.input.dock', () =>
         ctx.slots.register(
-          { name: 'conversation.input.dock', id: 'dsh-souls-panel', order: 30 },
+          { name: 'conversation.input.dock', id: 'ai-souls-panel', order: 30 },
           (props) => h(SoulDialog, { ...props, t }),
         ),
       )
     }
 
-    return { inject: ['slots', 'locale'], apply, name: 'souls' }
+    return { inject: ['slots', 'locale'], apply, name: 'ai-souls' }
   },
 })

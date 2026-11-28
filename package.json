@@ -1,16 +1,16 @@
 {
-  "name": "dsh-souls",
-  "version": "0.1.0",
+  "name": "ai-souls",
+  "version": "0.2.0",
   "private": true,
   "description": "Load AI souls from AISoulHub.io, import soul ZIP packages, create souls locally, and give one to a DSH session or preset.",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/fooying/dsh-souls.git"
+    "url": "git+https://github.com/fooying/ai-souls.git"
   },
-  "homepage": "https://github.com/fooying/dsh-souls#readme",
+  "homepage": "https://github.com/fooying/ai-souls#readme",
   "bugs": {
-    "url": "https://github.com/fooying/dsh-souls/issues"
+    "url": "https://github.com/fooying/ai-souls/issues"
   },
   "keywords": [
     "dsh",
