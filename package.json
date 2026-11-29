@@ -2,7 +2,7 @@
   "name": "ai-souls",
   "version": "0.2.1",
   "private": true,
-  "description": "Portable AI souls for DeepSeek Harness and WorkBuddy: import, create, discover, and apply a persona without changing tools or permissions.",
+  "description": "Load AI souls from AISoulHub.io, import soul ZIP packages, create souls locally, and give one to a DSH session or preset.",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -18,8 +18,7 @@
     "plugin",
     "ai-soul",
     "persona",
-    "aisoulhub",
-    "workbuddy"
+    "aisoulhub"
   ],
   "type": "module",
   "exports": {
@@ -30,14 +29,11 @@
     "./package.json": "./package.json"
   },
   "files": [
-    ".codebuddy-plugin",
     "index.js",
     "client.js",
     "cordis.patch.yml",
     "lib",
     "locale/*.json",
-    "tools",
-    "workbuddy",
     "docs",
     "icon.svg",
     "README.md",
@@ -52,7 +48,6 @@
     }
   },
   "scripts": {
-    "test": "node --test test/*.test.mjs",
-    "build:workbuddy": "node tools/build-workbuddy.mjs"
+    "test": "node --test test/*.test.mjs"
   }
 }

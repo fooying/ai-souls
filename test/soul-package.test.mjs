@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createZip } from '../tools/zip.mjs'
+import { createZip } from './helpers/zip.mjs'
 import { composePrompt, normalizePackageFiles, readZip } from '../lib/soul-package.js'
 import { deflateRawSync } from 'node:zlib'
 
@@ -10,14 +10,16 @@ const files = [
   ['USER.md', '# User\n'],
 ]
 
-test('shared soul package parser handles stored ZIPs', () => {
+test('soul package parser handles stored ZIPs and composes the DSH persona', () => {
   const zip = createZip(files.map(([path, text]) => ({ path: `qingyi/${path}`, data: text })))
   const normalized = normalizePackageFiles(readZip(zip))
   assert.deepEqual(normalized.map((item) => item.path), files.map(([path]) => path))
-  assert.match(composePrompt({ name: '清漪', language: 'zh-CN', files: Object.fromEntries(files) }, { host: 'WorkBuddy' }), /WorkBuddy/)
+  for (const language of ['zh-CN', 'en']) {
+    assert.match(composePrompt({ name: 'Qingyi', language, files: Object.fromEntries(files) }), /DeepSeek Harness/)
+  }
 })
 
-test('shared ZIP parser rejects encrypted and ZIP64 markers', () => {
+test('ZIP parser rejects encrypted and ZIP64 markers', () => {
   const zip = createZip([{ path: 'IDENTITY.md', data: '# Identity' }])
   const encrypted = Buffer.from(zip)
   // The central-directory entry's general-purpose flag is at offset 8.
@@ -46,14 +48,14 @@ function deflatedZip(data, advertisedSize = data.length) {
   return Buffer.concat([prefix, compressed, directory, end])
 }
 
-test('shared parser supports deflated ZIPs and bounds actual inflation, not just metadata', () => {
+test('ZIP parser supports deflated ZIPs and bounds actual inflation, not just metadata', () => {
   const text = Buffer.from('# Deflated soul\n'.repeat(20))
   assert.deepEqual(readZip(deflatedZip(text))[0].data, text)
   assert.throws(() => readZip(deflatedZip(Buffer.alloc(5 * 1024 * 1024, 65), 1)), /could not be inflated/)
   assert.throws(() => readZip(deflatedZip(text, text.length - 1)), /invalid size/)
 })
 
-test('shared parser bounds the total extracted output across entries', () => {
+test('ZIP parser bounds the total extracted output across entries', () => {
   const files = Array.from({ length: 4 }, (_, index) => ({
     path: `part-${index}.md`,
     data: Buffer.alloc(3.2 * 1024 * 1024, 65),

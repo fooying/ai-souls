@@ -7,7 +7,7 @@ export function crc32(buffer) {
   return (crc ^ 0xffffffff) >>> 0
 }
 
-// Stored ZIP entries are sufficient for the small, dependency-free plugin bundle.
+// Generate stored ZIP fixtures without a test dependency.
 export function createZip(files) {
   if (files.length >= 0xffff) throw new Error('Too many ZIP files.')
   const locals = []

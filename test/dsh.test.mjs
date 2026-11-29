@@ -51,7 +51,6 @@ test('DSH tool, live persona sections, global bindings, presets and restore stil
   await tool.execute({ action: 'apply', soul: 'regression-soul' }, exec)
   assert.equal(sections.get('one').name, 'deployment:persona-prefix')
   assert.match(sections.get('one').text, /DeepSeek Harness/)
-  assert.doesNotMatch(sections.get('one').text, /WorkBuddy/)
   assert.equal(sections.has('two'), false)
   await tool.execute({ action: 'apply', soul: 'regression-soul', scope: 'all' }, exec)
   assert.equal(sections.has('two'), true)
