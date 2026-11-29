@@ -1,0 +1,11 @@
+{
+  "name": "ai-souls",
+  "version": "0.2.1",
+  "description": "Give your WorkBuddy session a portable AI soul without replacing its tools or permissions.",
+  "author": { "name": "AISoulHub" },
+  "homepage": "https://github.com/fooying/ai-souls",
+  "repository": "https://github.com/fooying/ai-souls",
+  "license": "MIT",
+  "commands": "./workbuddy/commands",
+  "hooks": "./workbuddy/hooks/hooks.json"
+}

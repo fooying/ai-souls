@@ -2,7 +2,7 @@
 
 <p align="center"><img src="icon.svg" width="88" height="88" alt="ai-souls icon" /></p>
 
-<p align="center"><strong>给 DeepSeek Harness 的每个会话，一个可携带的 AI 灵魂。</strong></p>
+<p align="center"><strong>给 DeepSeek Harness 和 WorkBuddy，一个可携带的 AI 灵魂。</strong></p>
 
 <p align="center">
   <a href="https://github.com/fooying/ai-souls"><img src="https://img.shields.io/github/stars/fooying/ai-souls?style=flat" alt="GitHub stars" /></a>
@@ -15,11 +15,41 @@
 
 ---
 
-**ai-souls** 是一个 DeepSeek Harness 插件：它把一个 **AI 灵魂**（AI soul）——由 `IDENTITY.md`、`SOUL.md`、`USER.md`、`AGENTS.md`、`TOOLS.md`、`MEMORY.md` 组成的人格包——赋予当前会话、全部会话，或做成新建会话的预设。
+**ai-souls** 是一个支持 DeepSeek Harness 和 WorkBuddy 的人格插件：它把一个 **AI 灵魂**（AI soul）——由 `IDENTITY.md`、`SOUL.md`、`USER.md`、`AGENTS.md`、`TOOLS.md`、`MEMORY.md` 组成的人格包——带入原本负责干活的 AI，而不是另起一个专业专家。
 
-灵魂可以来自 [AISoulHub.io](https://aisoulhub.io/souls) 公开目录，也可以导入 `aisoul-*.zip` / forge-ai-soul 包，或者在本地从零创造一个。装好插件后，输入框下方会出现一个 **赋予灵魂** 的小 chip，点开就是灵魂库；Agent 也能通过 `soul` 工具完成同样的操作。
+灵魂可以来自 [AISoulHub.io](https://aisoulhub.io/souls) 公开目录，也可以导入 `aisoul-*.zip` / forge-ai-soul 包，或者在本地从零创造一个。DSH 使用输入框下方的 **赋予灵魂** chip 和 `soul` 工具；WorkBuddy 使用插件命令和每轮人格 Hook。
 
 > 一句话：**会话负责干活，灵魂负责“是谁在干活”。** 切换灵魂不会改工具、不会改权限，只换这一场对话里的人格。
+
+## 宿主适配
+
+| 宿主 | 入口 | 人格加载 | 状态 |
+| --- | --- | --- | --- |
+| DeepSeek Harness | 原有面板、`soul` 工具、Agent preset | 原有实时 `systemPrompt.section()` | 保留原有实现，新增回归测试 |
+| WorkBuddy | `/ai-souls:soul` 插件命令 | `SessionStart` / `UserPromptSubmit` Hook 上下文 | 首版适配；尚待桌面端实际聊天验收 |
+
+### WorkBuddy 快速开始
+
+插件清单位于 `.codebuddy-plugin/plugin.json`，不需要 MCP。完整安装、命令、限制和测试说明见 [WorkBuddy 适配指南](docs/WORKBUDDY.md)。
+
+```bash
+npm test
+npm run build:workbuddy
+# 生成 dist/ai-souls-workbuddy-0.2.1.zip
+```
+
+在支持本地插件或自定义市场的宿主中安装并启用 Hooks 后，通过命令入口操作：
+
+```text
+/ai-souls:soul list
+/ai-souls:soul import /absolute/path/to/soul.zip
+/ai-souls:soul apply <list 返回的 slug>
+/ai-souls:soul clear
+```
+
+WorkBuddy 版默认把灵魂库和绑定存放在 `~/.workbuddy/ai-souls/`，与 DSH 隔离；也可用 `import-dir` 从已有 DSH 灵魂目录复制一份。暂不提供 DSH 的输入框 chip / 新建会话预设，也不宣称能清除历史消息中的人格影响。
+
+**以下截图、面板、实时赋予与预设说明均为 DSH 版本；WorkBuddy 的差异以适配指南为准。**
 
 ## 📸 截图
 
@@ -80,7 +110,7 @@ git clone https://github.com/fooying/ai-souls.git
 | **导入 ZIP** | 上传或拖入 `.zip`，导入后直接赋予当前会话。 |
 | **创造 / Create** | 用名称、一句话简介、关系、性格、语气、边界生成本地初版，创建后直接赋予当前会话。 |
 
-面板从输入框向上展开，并挂在整帧 overlay 里，不会把输入框挤来挤去。
+面板从输入框上方展开（`conversation.input.dock`），不会挤动输入框底部的状态行。
 
 ## 🎚 三种赋予范围
 
@@ -93,6 +123,7 @@ git clone https://github.com/fooying/ai-souls.git
 几个容易混淆的点：
 
 - 全局灵魂是**兜底**：某个会话自己选过灵魂时，以会话选择为准；只清除某个会话的绑定，如果存在全局灵魂，它会回落到全局灵魂。要彻底清空，用 **清除全部（Clear all）**，它会同时移除全局灵魂和所有按会话覆盖。
+- 全局切换（全部赋予 / 清除全部）会先在面板里弹一次确认；Agent 用 `soul` 工具执行 `scope=all` 时也会先询问用户，只有会话内的赋予/清除保持直接执行。
 - 删除一个正在使用的灵魂，会把它从所有绑定会话（包括全局）里清除。
 - 预设是插件加载时就挂上的；只给真正想放在新建会话列表里的灵魂打预设。
 
@@ -302,16 +333,22 @@ flowchart LR
 
 ```text
 ai-souls/
-├── index.js            # Host：灵魂库、ZIP 解析、HTTP API、soul 工具、预设
-├── client.js           # Web：输入框 chip、灵魂库弹层、四个标签页
-├── cordis.patch.yml    # 插入一条 Host 行
+├── index.js            # DSH Host：灵魂库、HTTP API、soul 工具、预设
+├── client.js           # DSH Web：输入框 chip、灵魂库弹层、四个标签页
+├── cordis.patch.yml    # DSH Host 行
+├── lib/                # 共享六文件、ZIP 解析和人格提示词
+├── .codebuddy-plugin/  # WorkBuddy 插件 / 市场清单
+├── workbuddy/          # WorkBuddy CLI、Hooks、库与命令说明
+├── tools/              # WorkBuddy 分发包构建
+├── test/               # 两个宿主的自动化测试
 ├── locale/{en,zh}.json # 插件标题 / 描述（Plugin Manager 使用）
 ├── docs/DETAIL.md      # 插件详情页文档
+├── docs/WORKBUDDY.md   # WorkBuddy 安装、使用与能力边界
 ├── icon.svg            # 插件图标
 └── package.json        # dsh.bundle + dsh.client 清单
 ```
 
-没有构建步骤，也没有 npm 依赖：`index.js` 与 `client.js` 就是最终产物。改完后重新加载插件（或重开 DSH）即可。灵魂包格式、面板交互和存储细节见 [docs/DETAIL.md](docs/DETAIL.md)。
+没有 npm 依赖。DSH 不需要构建，重新加载插件即可；WorkBuddy 可直接使用兼容的插件目录入口，也可运行 `npm run build:workbuddy` 生成独立 ZIP。灵魂包格式、DSH 面板与存储细节见 [docs/DETAIL.md](docs/DETAIL.md)。
 
 ## ❤️ 致谢
 
@@ -328,10 +365,12 @@ ai-souls/
 
 ## 🌍 English
 
-**ai-souls** is a DeepSeek Harness bundle that gives a session a portable **AI soul**: a persona package made of `IDENTITY.md`, `SOUL.md`, `USER.md`, `AGENTS.md`, `TOOLS.md`, and `MEMORY.md`, produced by [AISoulHub.io](https://aisoulhub.io/souls) or forge-ai-soul.
+**ai-souls** gives DeepSeek Harness and WorkBuddy a portable **AI soul**: a persona package made of `IDENTITY.md`, `SOUL.md`, `USER.md`, `AGENTS.md`, `TOOLS.md`, and `MEMORY.md`, produced by [AISoulHub.io](https://aisoulhub.io/souls) or forge-ai-soul.
+
+**WorkBuddy:** the new adapter uses plugin commands and per-prompt Hooks, not an MCP server or a separate expert. It has an isolated local library, supports session/default bindings and explicit clearing, and does not synchronize private memories. Run `npm run build:workbuddy` for the standalone ZIP; see [the adapter guide](docs/WORKBUDDY.md) for installation and limitations. Desktop model-chat acceptance testing is still required. The instructions and screenshots below describe **DSH**.
 
 - **Install** — clone this repo, open DSH → **Plugins** → **Add plugin**, and select the `ai-souls` directory. Reopen DSH if the chip does not appear.
-- **Use** — click the **Give a soul** chip below the composer. Apply a soul to the current session, apply it to all sessions, or mark it as a new-session preset.
+- **Use** — click the **Give a soul** chip below the composer. Apply a soul to the current session, apply it to all sessions, or mark it as a new-session preset. Global changes (apply to all / clear all) ask for confirmation in the panel; the `soul` tool also asks before a global switch. Session-level changes stay immediate.
 - **Sources** — browse and install from the public AISoulHub.io catalog, import a `.zip` (Generic ZIP or forge-ai-soul package), or create a first draft locally.
 - **Agent tool** — the `soul` tool supports `list`, `show`, `apply`, `clear`, `import`, `search`, `install`, `create`, `remove`, and `preset`.
 - **Storage** — `$DSH_HOME/souls` (`~/.dsh/souls` by default); plain Markdown files, no database.

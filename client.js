@@ -61,6 +61,11 @@ window.__ModuleLoader__.load({
       appliedAllStatus: 'Applied to all sessions and to new sessions.',
       clearedAllStatus: 'Cleared the soul from every session.',
       clearGlobal: 'Clear all',
+      confirmGlobalTitle: 'Confirm global change',
+      confirmGlobalApply: 'Apply “{name}” to every session (including new ones) and clear per-session choices?',
+      confirmGlobalClear: 'Clear the soul from every session, including the global setting?',
+      confirmGlobalApplyAction: 'Apply to all',
+      confirmGlobalClearAction: 'Clear all',
       clear: 'Clear',
       clearBusy: 'Clearing…',
       apply: 'Apply',
@@ -132,6 +137,7 @@ window.__ModuleLoader__.load({
       err_not_found: 'That item no longer exists.',
       err_invalid_json: 'The request was malformed.',
       err_internal_error: 'The plugin hit an internal error.',
+      err_confirmation_required: 'This global change needs your confirmation.',
     }
 
     const ZH = {
@@ -159,6 +165,11 @@ window.__ModuleLoader__.load({
       appliedAllStatus: '已应用到所有会话和新会话。',
       clearedAllStatus: '已取消所有会话的灵魂。',
       clearGlobal: '取消全局',
+      confirmGlobalTitle: '确认全局切换',
+      confirmGlobalApply: '将把「{name}」应用到所有会话（含新会话），并清除各会话的单独选择。',
+      confirmGlobalClear: '将解除所有会话的灵魂，包括全局设置。',
+      confirmGlobalApplyAction: '确认应用',
+      confirmGlobalClearAction: '确认解除',
       clear: '解除',
       clearBusy: '解除中…',
       apply: '赋予',
@@ -230,6 +241,7 @@ window.__ModuleLoader__.load({
       err_not_found: '这个内容已经不存在了。',
       err_invalid_json: '请求格式有误。',
       err_internal_error: '插件内部出错了。',
+      err_confirmation_required: '全局切换需要你先确认。',
     }
 
     const CSS = `
@@ -298,6 +310,10 @@ window.__ModuleLoader__.load({
       .ds-souls-muted { font-size:11.5px; color:var(--dsw-alias-label-secondary); }
       .ds-souls-check { display:flex; align-items:center; gap:6px; font-size:12px; color:var(--dsw-alias-label-secondary); cursor:pointer; }
       .ds-souls-check input { accent-color:var(--dsw-alias-brand-primary); margin:0; }
+      .ds-souls-confirm { display:flex; flex-direction:column; gap:8px; padding:10px 12px; border-radius:10px; border:1px solid var(--dsw-alias-state-warn-primary); background:var(--dsw-alias-bg-layer-2); }
+      .ds-souls-confirm-title { font-size:12px; font-weight:600; color:var(--dsw-alias-label-primary); }
+      .ds-souls-confirm-text { font-size:12px; line-height:1.5; color:var(--dsw-alias-label-secondary); }
+      .ds-souls-confirm-actions { display:flex; gap:6px; justify-content:flex-end; }
     `
 
     async function request(path, init = {}) {
@@ -367,6 +383,7 @@ window.__ModuleLoader__.load({
       const [presetSoul, setPresetSoul] = useState(null)
       const [globalSoul, setGlobalSoul] = useState(null)
       const [applyAll, setApplyAll] = useState(false)
+      const [pendingGlobal, setPendingGlobal] = useState(null)
       const [presetSupported, setPresetSupported] = useState(true)
       const [dataDir, setDataDir] = useState('')
       const [hubOrigin, setHubOrigin] = useState('https://aisoulhub.io')
@@ -468,40 +485,58 @@ window.__ModuleLoader__.load({
         return false
       }
 
-      async function applySoul(slug) {
-        if (!applyAll && !requireSession()) return
+      async function performApply(slug, all) {
+        if (!all && !requireSession()) return
         await run(`apply:${slug}`, async () => {
           await request('/apply', {
             method: 'POST',
-            body: JSON.stringify({ sessionId, slug, all: applyAll }),
+            body: JSON.stringify({ sessionId, slug, all, confirm: all }),
           })
           await load()
-          if (aliveRef.current) setStatusKey(applyAll ? 'appliedAllStatus' : 'appliedStatus')
+          if (aliveRef.current) setStatusKey(all ? 'appliedAllStatus' : 'appliedStatus')
           onApplied?.()
         })
       }
 
-      async function clearSoul() {
-        const global = active?.scope === 'global'
-        if (!global && !requireSession()) return
-        await run('clear', async () => {
+      function requestApply(soul) {
+        if (applyAll) {
+          setPendingGlobal({ kind: 'apply', slug: soul.slug, name: soul.name })
+          return
+        }
+        void performApply(soul.slug, false)
+      }
+
+      async function performClear(all) {
+        if (!all && !requireSession()) return
+        await run(all ? 'clear-global' : 'clear', async () => {
           await request('/clear', {
             method: 'POST',
-            body: JSON.stringify(global ? { all: true } : { sessionId }),
+            body: JSON.stringify(all ? { all: true, confirm: true } : { sessionId }),
           })
           await load()
-          if (aliveRef.current) setStatusKey(global ? 'clearedAllStatus' : 'clearedStatus')
+          if (aliveRef.current) setStatusKey(all ? 'clearedAllStatus' : 'clearedStatus')
           onApplied?.()
         })
       }
 
-      async function clearGlobal() {
-        await run('clear-global', async () => {
-          await request('/clear', { method: 'POST', body: JSON.stringify({ all: true }) })
-          await load()
-          if (aliveRef.current) setStatusKey('clearedAllStatus')
-          onApplied?.()
-        })
+      function requestClear() {
+        if (active?.scope === 'global') {
+          setPendingGlobal({ kind: 'clear' })
+          return
+        }
+        void performClear(false)
+      }
+
+      function requestClearGlobal() {
+        setPendingGlobal({ kind: 'clear' })
+      }
+
+      async function confirmGlobalChange() {
+        const action = pendingGlobal
+        setPendingGlobal(null)
+        if (!action) return
+        if (action.kind === 'apply') await performApply(action.slug, true)
+        else await performClear(true)
       }
 
       async function togglePreset(soul) {
@@ -711,8 +746,10 @@ window.__ModuleLoader__.load({
                         active.scope === 'global' ? h(Badge, null, t('globalSoulLabel')) : null,
                         h(
                           'button',
-                          { type: 'button', className: 'ds-souls-btn', disabled: busy !== '', onClick: clearSoul },
-                          busy === 'clear' ? t('clearBusy') : t(active.scope === 'global' ? 'clearGlobal' : 'clear'),
+                          { type: 'button', className: 'ds-souls-btn', disabled: busy !== '', onClick: requestClear },
+                          busy === 'clear' || busy === 'clear-global'
+                            ? t('clearBusy')
+                            : t(active.scope === 'global' ? 'clearGlobal' : 'clear'),
                         ),
                       )
                     : presetSoul
@@ -736,9 +773,52 @@ window.__ModuleLoader__.load({
                             type: 'button',
                             className: 'ds-souls-btn',
                             disabled: busy !== '',
-                            onClick: () => void clearGlobal(),
+                            onClick: requestClearGlobal,
                           },
                           busy === 'clear-global' ? t('clearBusy') : t('clearGlobal'),
+                        ),
+                      )
+                    : null,
+                  pendingGlobal
+                    ? h(
+                        'div',
+                        {
+                          className: 'ds-souls-confirm',
+                          role: 'alertdialog',
+                          'aria-label': t('confirmGlobalTitle'),
+                        },
+                        h('div', { className: 'ds-souls-confirm-title' }, t('confirmGlobalTitle')),
+                        h(
+                          'div',
+                          { className: 'ds-souls-confirm-text' },
+                          pendingGlobal.kind === 'apply'
+                            ? t('confirmGlobalApply', { name: pendingGlobal.name })
+                            : t('confirmGlobalClear'),
+                        ),
+                        h(
+                          'div',
+                          { className: 'ds-souls-confirm-actions' },
+                          h(
+                            'button',
+                            {
+                              type: 'button',
+                              className: 'ds-souls-btn ds-souls-btn-primary',
+                              disabled: busy !== '',
+                              onClick: () => void confirmGlobalChange(),
+                            },
+                            pendingGlobal.kind === 'apply'
+                              ? t('confirmGlobalApplyAction')
+                              : t('confirmGlobalClearAction'),
+                          ),
+                          h(
+                            'button',
+                            {
+                              type: 'button',
+                              className: 'ds-souls-btn',
+                              onClick: () => setPendingGlobal(null),
+                            },
+                            t('cancel'),
+                          ),
                         ),
                       )
                     : null,
@@ -794,7 +874,7 @@ window.__ModuleLoader__.load({
                                         type: 'button',
                                         className: 'ds-souls-btn ds-souls-btn-primary',
                                         disabled: busy !== '',
-                                        onClick: () => void applySoul(soul.slug),
+                                        onClick: () => requestApply(soul),
                                       },
                                       busy === `apply:${soul.slug}`
                                         ? t('applyBusy')
