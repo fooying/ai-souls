@@ -2,6 +2,12 @@
 
 Give a DeepSeek Harness session the persona of a portable **AI soul** — a small package of `IDENTITY.md`, `SOUL.md`, `USER.md`, `AGENTS.md`, `TOOLS.md`, and `MEMORY.md` produced by [AISoulHub.io](https://aisoulhub.io/souls) or by forge-ai-soul.
 
+## Compatibility
+
+Requires DeepSeek Harness 0.2.x. The range is declared in `peerDependencies` (`@deepseek-ai/dsh ^0.2.0-rc.1`), which dsh checks when the plugin is installed and when the profile starts. Verified on dsh 0.2.2-rc.5.
+
+The package declares both `dsh.bundle` and `dsh.client.platform = web`, so the plugin manager accepts it as a bundle and the Web client mounts the chip and the library panel. There are no npm dependencies and no build step.
+
 ## Where it lives
 
 A small chip sits in the composer dock, below the input card: **Give a soul** / **赋予灵魂**. The chip shows the soul active in the current session and opens the library panel.
@@ -60,3 +66,5 @@ Downloads from AISoulHub.io are stored the same way, so you can inspect or edit 
 在输入框下方的 **赋予灵魂** 处打开灵魂库（向上弹出的面板）：已安装的灵魂可以一键赋予当前会话、勾选「应用到所有会话（含新会话）」后赋予全部、或设为新建会话的预设；AISoulHub 标签从 aisoulhub.io 公开目录安装；导入标签支持 `aisoul-*.zip` 与 forge-ai-soul 包；本地创造标签用名称、关系、性格、语气和边界生成初版。
 
 灵魂保存在 `~/.dsh/souls/library/<slug>/`，当前会话的绑定记录在 `~/.dsh/souls/state.json`。赋予某个灵魂后，该会话的部署人格会被灵魂人格覆盖，工具与权限规则保持不变。也可以直接对 Agent 说：“用 soul 工具导入 /Users/.../aisoul-qingyi-1.0.0-generic.zip 并赋予当前会话”。
+
+兼容 dsh 0.2.x（已在 0.2.2-rc.5 上验证）；版本范围写在 `package.json` 的 `peerDependencies` 里，dsh 会在安装插件和启动 profile 时校验。

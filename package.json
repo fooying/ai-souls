@@ -1,6 +1,6 @@
 {
   "name": "ai-souls",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "private": true,
   "description": "Load AI souls from AISoulHub.io, import soul ZIP packages, create souls locally, and give one to a DSH session or preset.",
   "license": "MIT",
@@ -17,7 +17,10 @@
     "deepseek-harness",
     "plugin",
     "ai-soul",
+    "soul",
     "persona",
+    "preset",
+    "role-play",
     "aisoulhub"
   ],
   "type": "module",
@@ -45,7 +48,21 @@
     },
     "client": {
       "platform": "web"
+    },
+    "compatibility": {
+      "dshReleases": {
+        "0.2.2-rc.5": "compatible"
+      }
     }
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh": "^0.2.0-rc.1",
+    "@deepseek-ai/dsh-host-webserver": "^0.2.0-rc.1",
+    "@deepseek-ai/dsh-persona": "^0.2.0-rc.1",
+    "@deepseek-ai/dsh-tools": "^0.2.0-rc.1"
   },
   "scripts": {
     "test": "node --test test/*.test.mjs"

@@ -6,8 +6,9 @@
 
 <p align="center">
   <a href="https://github.com/fooying/ai-souls"><img src="https://img.shields.io/github/stars/fooying/ai-souls?style=flat" alt="GitHub stars" /></a>
+  <a href="https://www.dsh.so/artifact/ai-souls-fooying/?ref=badge"><img src="https://cdn.dsh.so/badge/ai-souls-fooying.svg" alt="dsh.so 安全扫描与安装验证徽章" /></a>
   <img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license" />
-  <img src="https://img.shields.io/badge/DSH-bundle-4f46e5" alt="DeepSeek Harness bundle" />
+  <img src="https://img.shields.io/badge/DSH-0.2.x-4f46e5" alt="DeepSeek Harness 0.2.x" />
   <img src="https://img.shields.io/badge/dependencies-0-brightgreen" alt="zero dependencies" />
 </p>
 
@@ -54,14 +55,45 @@
 ### 安装
 
 ```bash
+dsh plugin --profile web add github:fooying/ai-souls
+```
+
+这条命令会把插件装进 `web` profile；DSH Desktop 用的是 `desktop` profile，换成你的 profile 名即可。装完重开 DSH；如果输入框下方没有出现 chip，再重启一次。
+
+也可以在 DSH 里手动安装：打开 **插件（Plugins）** → **添加插件（Add plugin）**，选择仓库目录（里面应有 `package.json`）。
+
+本地开发或需要可编辑的副本时：
+
+```bash
 git clone https://github.com/fooying/ai-souls.git
 ```
 
 1. 打开 DSH，进入 **插件（Plugins）**。
-2. 点 **添加插件（Add plugin）**，选择刚克隆的 `ai-souls` 目录（里面应有 `package.json`）。
-3. 安装完成后回到会话。如果输入框下方没有出现 chip，重开一次 DSH。
+2. 点 **添加插件（Add plugin）**，选择刚克隆的 `ai-souls` 目录。
+3. 安装完成后回到会话。
 
 插件安装在该 DSH profile 下，对该 profile 的所有会话生效，重启后仍然存在。
+
+### 兼容性
+
+| 项目 | 说明 |
+| --- | --- |
+| DSH | 0.2.x；已在 **0.2.2-rc.5** 上验证 |
+| 版本声明 | `package.json` 的 `peerDependencies` 声明 `@deepseek-ai/dsh ^0.2.0-rc.1`（含 `dsh-tools` / `dsh-host-webserver` / `dsh-persona`）；DSH 0.2 起在安装和启动时校验这个范围 |
+| Node.js | 22.12+；用 DSH 自带运行时即可 |
+| 运行时依赖 | 无；ZIP 解析只用 Node 内置模块 |
+| 安装规格 | 同时声明 `dsh.bundle` 与 `dsh.client.platform = web`，插件管理器和 Web 界面都能识别 |
+
+升级到 DSH 0.3 之前，先看这里有没有对应的插件版本；版本不匹配时 DSH 会按它的豁免流程提示，而不是静默加载。
+
+### 在 dsh.so 上的状态
+
+dsh.so 会跟踪这个仓库的自动安全扫描与安装验证，徽章和详情页都是实时结果：
+
+- [插件详情与安装验证](https://www.dsh.so/zh/artifact/ai-souls-fooying/)
+- [安装验证 JSON](https://cdn.dsh.so/data/install/@fooying/ai-souls.json) · [安全扫描 JSON](https://cdn.dsh.so/artifact/@fooying/ai-souls.json)
+
+这些是自动化扫描，不是人工审计；安装前仍建议先读一遍源码和它申请的权限。
 
 ### 使用
 
@@ -333,7 +365,9 @@ ai-souls/
 
 **ai-souls** is a DeepSeek Harness bundle that gives a session a portable **AI soul**: a persona package made of `IDENTITY.md`, `SOUL.md`, `USER.md`, `AGENTS.md`, `TOOLS.md`, and `MEMORY.md`, produced by [AISoulHub.io](https://aisoulhub.io/souls) or forge-ai-soul.
 
-- **Install** — clone this repo, open DSH → **Plugins** → **Add plugin**, and select the `ai-souls` directory. Reopen DSH if the chip does not appear.
+- **Install** — `dsh plugin --profile web add github:fooying/ai-souls`, or clone this repo, open DSH → **Plugins** → **Add plugin**, and select the `ai-souls` directory. Reopen DSH if the chip does not appear.
+- **Compatibility** — DSH 0.2.x, verified on 0.2.2-rc.5. The range is declared in `peerDependencies` (`@deepseek-ai/dsh ^0.2.0-rc.1`), which DSH checks on install and at startup.
+- **Verification** — dsh.so tracks the automated security scan and install checks for this repository: [artifact page](https://www.dsh.so/zh/artifact/ai-souls-fooying/), [install status](https://cdn.dsh.so/data/install/@fooying/ai-souls.json), [scan record](https://cdn.dsh.so/artifact/@fooying/ai-souls.json). Automated, not a manual audit.
 - **Use** — click the **Give a soul** chip below the composer. Apply a soul to the current session, apply it to all sessions, or mark it as a new-session preset. Global changes (apply to all / clear all) ask for confirmation in the panel; the `soul` tool also asks before a global switch. Session-level changes stay immediate.
 - **Sources** — browse and install from the public AISoulHub.io catalog, import a `.zip` (Generic ZIP or forge-ai-soul package), or create a first draft locally.
 - **Agent tool** — the `soul` tool supports `list`, `show`, `apply`, `clear`, `import`, `search`, `install`, `create`, `remove`, and `preset`.
