@@ -6,7 +6,7 @@
  * so it opens upward without disturbing the composer's own dock row.
  */
 window.__ModuleLoader__.load({
-  id: 'ai-souls',
+  id: '@f00y1n9/ai-souls',
   factory(require) {
     const React = require('react')
     const h = React.createElement

@@ -4,7 +4,7 @@
 # `hubOrigin` is the AISoulHub deployment souls are fetched from; `dataDir`
 # overrides the library location (default: $DSH_HOME/souls).
 - insert:
-    - id: ai-souls
-      name: 'ai-souls'
+    - id: f00y1n9-ai-souls
+      name: '@f00y1n9/ai-souls'
       config:
         hubOrigin: https://aisoulhub.io

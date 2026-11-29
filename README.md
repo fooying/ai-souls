@@ -55,10 +55,16 @@
 ### 安装
 
 ```bash
-dsh plugin --profile web add github:fooying/ai-souls
+dsh plugin --profile web add @f00y1n9/ai-souls
 ```
 
-这条命令会把插件装进 `web` profile；DSH Desktop 用的是 `desktop` profile，换成你的 profile 名即可。装完重开 DSH；如果输入框下方没有出现 chip，再重启一次。
+这条命令从 npm 安装最新版，并装进 `web` profile；DSH Desktop 用的是 `desktop` profile，换成你的 profile 名即可。装完重开 DSH；如果输入框下方没有出现 chip，再重启一次。
+
+想跟仓库里的未发布改动，用 GitHub 源：
+
+```bash
+dsh plugin --profile web add github:fooying/ai-souls
+```
 
 也可以在 DSH 里手动安装：打开 **插件（Plugins）** → **添加插件（Add plugin）**，选择仓库目录（里面应有 `package.json`）。
 
@@ -245,8 +251,8 @@ Host 行只有两个配置项：
 
 ```yaml
 - insert:
-    - id: ai-souls
-      name: 'ai-souls'
+    - id: f00y1n9-ai-souls
+      name: '@f00y1n9/ai-souls'
       config:
         hubOrigin: https://aisoulhub.io
         # dataDir: /absolute/path/to/souls
@@ -365,7 +371,7 @@ ai-souls/
 
 **ai-souls** is a DeepSeek Harness bundle that gives a session a portable **AI soul**: a persona package made of `IDENTITY.md`, `SOUL.md`, `USER.md`, `AGENTS.md`, `TOOLS.md`, and `MEMORY.md`, produced by [AISoulHub.io](https://aisoulhub.io/souls) or forge-ai-soul.
 
-- **Install** — `dsh plugin --profile web add github:fooying/ai-souls`, or clone this repo, open DSH → **Plugins** → **Add plugin**, and select the `ai-souls` directory. Reopen DSH if the chip does not appear.
+- **Install** — `dsh plugin --profile web add @f00y1n9/ai-souls` (or `github:fooying/ai-souls` for the repo head), or clone this repo, open DSH → **Plugins** → **Add plugin**, and select the `ai-souls` directory. Reopen DSH if the chip does not appear.
 - **Compatibility** — DSH 0.2.x, verified on 0.2.2-rc.5. The range is declared in `peerDependencies` (`@deepseek-ai/dsh ^0.2.0-rc.1`), which DSH checks on install and at startup.
 - **Verification** — dsh.so tracks the automated security scan and install checks for this repository: [artifact page](https://www.dsh.so/zh/artifact/ai-souls-fooying/), [install status](https://cdn.dsh.so/data/install/@fooying/ai-souls.json), [scan record](https://cdn.dsh.so/artifact/@fooying/ai-souls.json). Automated, not a manual audit.
 - **Use** — click the **Give a soul** chip below the composer. Apply a soul to the current session, apply it to all sessions, or mark it as a new-session preset. Global changes (apply to all / clear all) ask for confirmation in the panel; the `soul` tool also asks before a global switch. Session-level changes stay immediate.
