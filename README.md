@@ -7,6 +7,7 @@
 <p align="center">
   <a href="https://github.com/fooying/ai-souls"><img src="https://img.shields.io/github/stars/fooying/ai-souls?style=flat" alt="GitHub stars" /></a>
   <a href="https://www.dsh.so/artifact/ai-souls-fooying/?ref=badge"><img src="https://cdn.dsh.so/badge/ai-souls-fooying.svg" alt="dsh.so 安全扫描与安装验证徽章" /></a>
+  <a href="https://dshopen.org/zh/plugins/ai-souls/"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fdshopen.org%2Fbadge%2Fai-souls.json" alt="开放插件市场" /></a>
   <img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license" />
   <img src="https://img.shields.io/badge/DSH-0.2.x-4f46e5" alt="DeepSeek Harness 0.2.x" />
   <img src="https://img.shields.io/badge/dependencies-0-brightgreen" alt="zero dependencies" />
