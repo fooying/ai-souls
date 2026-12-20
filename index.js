@@ -846,24 +846,15 @@ export async function apply(ctx, config = {}) {
       child.webServer.register({
         kind: 'prefix',
         path: ROUTE,
-        handler: async (req, res) => {
+        // WebServer admits the route: required is the default and only an
+        // authenticated owner Peer reaches the handler (DSH 0.3+).
+        auth: 'required',
+        handler: async (req, res, peer) => {
           const url = new URL(req.url ?? '/', 'http://localhost')
           const pathname = url.pathname.slice(ROUTE.length) || '/'
           try {
-            // Every browser-facing route participates in the Host's own
-            // connection trust and authentication. Reject when the service is
-            // unavailable instead of falling back to a weaker host check.
-            const connection = ctx.get('connection')
-            let rejection = 403
-            if (connection) {
-              try {
-                rejection = connection.requestRejection({ headers: req.headers })
-              } catch {
-                rejection = 403
-              }
-            }
-            if (rejection) {
-              throw new SoulError('unauthorized', 'This route only answers authenticated Harness pages.', rejection)
+            if (!peer || peer.principal?.kind !== 'owner') {
+              throw new SoulError('unauthorized', 'This route only answers the owner Harness page.', peer ? 403 : 401)
             }
             let body = {}
             if (req.method === 'POST') {
