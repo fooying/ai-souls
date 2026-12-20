@@ -1,6 +1,6 @@
 {
   "name": "@f00y1n9/ai-souls",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Load AI souls from AISoulHub.io, import soul ZIP packages, create souls locally, and give one to a DSH session or preset.",
   "license": "MIT",
   "repository": {
@@ -57,19 +57,23 @@
     },
     "compatibility": {
       "dshReleases": {
-        "0.3.0-rc.1": "compatible"
+        "0.3.0-alpha.1": "compatible",
+        "0.3.0-rc.1": "compatible",
+        "0.3.0-rc.2": "compatible",
+        "0.3.0-rc.3": "compatible",
+        "0.3.0-rc.4": "compatible"
       }
     }
   },
   "engines": {
     "node": ">=22.12.0",
-    "dsh": "^0.3.0-rc.1"
+    "dsh": "^0.3.0-alpha.1"
   },
   "peerDependencies": {
-    "@deepseek-ai/dsh": "^0.3.0-rc.1",
-    "@deepseek-ai/dsh-host-webserver": "^0.3.0-rc.1",
-    "@deepseek-ai/dsh-persona": "^0.3.0-rc.1",
-    "@deepseek-ai/dsh-tools": "^0.3.0-rc.1"
+    "@deepseek-ai/dsh": "^0.3.0-alpha.1",
+    "@deepseek-ai/dsh-host-webserver": "^0.3.0-alpha.1",
+    "@deepseek-ai/dsh-persona": "^0.3.0-alpha.1",
+    "@deepseek-ai/dsh-tools": "^0.3.0-alpha.1"
   },
   "scripts": {
     "test": "node --test test/*.test.mjs"
