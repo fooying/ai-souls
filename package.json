@@ -1,6 +1,6 @@
 {
   "name": "@f00y1n9/ai-souls",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "description": "Load AI souls from AISoulHub.io, import soul ZIP packages, create souls locally, and give one to a DSH session or preset.",
   "license": "MIT",
   "repository": {
@@ -61,7 +61,8 @@
         "0.3.0-rc.1": "compatible",
         "0.3.0-rc.2": "compatible",
         "0.3.0-rc.3": "compatible",
-        "0.3.0-rc.4": "compatible"
+        "0.3.0-rc.4": "compatible",
+        "0.3.0-rc.5": "compatible"
       }
     }
   },
