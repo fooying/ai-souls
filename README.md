@@ -85,8 +85,8 @@ git clone https://github.com/fooying/ai-souls.git
 
 | 项目 | 说明 |
 | --- | --- |
-| DSH | 0.3.0-alpha.1 ～ 0.3.0-rc.5（以及后续 0.3.x）；已在 **0.3.0-rc.1 / 0.3.0-rc.4** 上验证 |
-| 版本声明 | `package.json` 的 `engines.dsh` 为 `^0.3.0-alpha.1`，覆盖 0.3.0-alpha.1、rc.1–rc.5 以及后续 0.3.x；DSH 在安装和启动时按这个范围校验。`peerDependencies` 同步声明为 `^0.3.0-alpha.1` |
+| DSH | `>=0.3.0-alpha.1`（含后续 0.4+ 的预发布版和正式版）；已在 **0.3.0-rc.1 / 0.3.0-rc.4** 上验证 |
+| 版本声明 | `package.json` 的 `engines.dsh` 为 `>=0.3.0-alpha.1`，DSH 安装和启动时只按这一条判定（其 semver 校验包含预发布版），后续版本无需逐个更新。`peerDependencies` 同步声明为 `>=0.3.0-alpha.1`。不再维护逐版本的 `dsh.compatibility.dshReleases` 列表——这是版本准入门，不代表未来 DSH API 一定兼容 |
 | Node.js | 插件自身要求 22.12+；DSH 0.3 要求 Node.js 24.22.3+（或 26.13.1+），直接用 DSH 自带运行时即可 |
 | 运行时依赖 | 无；ZIP 解析只用 Node 内置模块 |
 | 安装规格 | 同时声明 `dsh.bundle` 与 `dsh.client.platform = web`，插件管理器和 Web 界面都能识别 |
@@ -373,7 +373,7 @@ ai-souls/
 **ai-souls** is a DeepSeek Harness bundle that gives a session a portable **AI soul**: a persona package made of `IDENTITY.md`, `SOUL.md`, `USER.md`, `AGENTS.md`, `TOOLS.md`, and `MEMORY.md`, produced by [AISoulHub.io](https://aisoulhub.io/souls) or forge-ai-soul.
 
 - **Install** — `dsh plugin --profile web add @f00y1n9/ai-souls` (or `github:fooying/ai-souls` for the repo head), or clone this repo, open DSH → **Plugins** → **Add plugin**, and select the `ai-souls` directory. Reopen DSH if the chip does not appear.
-- **Compatibility** — DSH 0.3.0-alpha.1 through 0.3.0-rc.5 (and later 0.3.x), verified on 0.3.0-rc.1 and 0.3.0-rc.4. The range is declared in `engines.dsh` (`^0.3.0-alpha.1`), which DSH checks on install and at startup; the DSH peer dependencies carry the same range.
+- **Compatibility** — DSH 0.3.0-alpha.1 and later, declared in `engines.dsh` (`>=0.3.0-alpha.1`). DSH decides from this range alone, and its check includes prerelease versions, so future 0.4+ prereleases and finals are admitted without metadata updates. The DSH peer dependencies use the same range. No per-release `dsh.compatibility.dshReleases` list is maintained; this is version admission, not a guarantee that future DSH APIs stay compatible. Verified on 0.3.0-rc.1 and 0.3.0-rc.4.
 - **Verification** — dsh.so tracks the automated security scan and install checks for this repository: [artifact page](https://www.dsh.so/zh/artifact/ai-souls-fooying/), [install status](https://cdn.dsh.so/data/install/@fooying/ai-souls.json), [scan record](https://cdn.dsh.so/artifact/@fooying/ai-souls.json). Automated, not a manual audit.
 - **Use** — click the **Give a soul** chip below the composer. Apply a soul to the current session, apply it to all sessions, or mark it as a new-session preset. Global changes (apply to all / clear all) ask for confirmation in the panel; the `soul` tool also asks before a global switch. Session-level changes stay immediate.
 - **Sources** — browse and install from the public AISoulHub.io catalog, import a `.zip` (Generic ZIP or forge-ai-soul package), or create a first draft locally.

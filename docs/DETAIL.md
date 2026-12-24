@@ -4,7 +4,7 @@ Give a DeepSeek Harness session the persona of a portable **AI soul** — a smal
 
 ## Compatibility
 
-Requires DeepSeek Harness 0.3.0-alpha.1 through 0.3.0-rc.5 (and later 0.3.x). The range is declared in `engines.dsh` (`^0.3.0-alpha.1`), which dsh checks when the plugin is installed and when the profile starts. Verified on dsh 0.3.0-rc.1 and 0.3.0-rc.4.
+Requires DeepSeek Harness 0.3.0-alpha.1 or later. The range is declared in `engines.dsh` (`>=0.3.0-alpha.1`); dsh uses this range alone when the plugin is installed and when the profile starts, with prerelease versions included, so later 0.4+ prereleases and finals are admitted without metadata updates. No per-release `dsh.compatibility.dshReleases` list is maintained. This is version admission, not a guarantee that future DSH APIs stay compatible. Verified on dsh 0.3.0-rc.1 and 0.3.0-rc.4.
 
 The package declares both `dsh.bundle` and `dsh.client.platform = web`, so the plugin manager accepts it as a bundle and the Web client mounts the chip and the library panel. There are no npm dependencies and no build step.
 
@@ -67,4 +67,4 @@ Downloads from AISoulHub.io are stored the same way, so you can inspect or edit 
 
 灵魂保存在 `~/.dsh/souls/library/<slug>/`，当前会话的绑定记录在 `~/.dsh/souls/state.json`。赋予某个灵魂后，该会话的部署人格会被灵魂人格覆盖，工具与权限规则保持不变。也可以直接对 Agent 说：“用 soul 工具导入 /Users/.../aisoul-qingyi-1.0.0-generic.zip 并赋予当前会话”。
 
-兼容 dsh 0.3.0-alpha.1 ～ 0.3.0-rc.5（以及后续 0.3.x；已在 0.3.0-rc.1 / 0.3.0-rc.4 上验证）；版本范围写在 `package.json` 的 `engines.dsh` 里，dsh 会在安装插件和启动 profile 时校验。
+兼容 dsh 0.3.0-alpha.1 及后续版本（含 0.4+ 的预发布版和正式版；已在 0.3.0-rc.1 / 0.3.0-rc.4 上验证）。版本范围写在 `package.json` 的 `engines.dsh`（`>=0.3.0-alpha.1`），dsh 在安装插件和启动 profile 时只按这一条判定（校验包含预发布版）；不再维护逐版本的 `dsh.compatibility.dshReleases` 列表。这是版本准入门，不代表未来 DSH API 一定兼容。
